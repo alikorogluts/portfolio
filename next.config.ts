@@ -6,6 +6,11 @@ const withBundleAnalyzer = bundleAnalyzer({
 });
 
 const nextConfig: NextConfig = {
+  reactStrictMode: true,
+  poweredByHeader: false,
+  compress: true,
+  serverExternalPackages: ["@prisma/client"],
+
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

@@ -1,5 +1,4 @@
-import {PrismaClient } from '@prisma/client';
-import { s } from 'framer-motion/client';
+import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 // src/data/portfolio-data.ts
