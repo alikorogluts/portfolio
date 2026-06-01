@@ -1,37 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ali Koroglu Portfolio
+
+Full-stack developer portfolio built with Next.js, React, TypeScript, Tailwind CSS, Three.js, Prisma, and PostgreSQL.
+
+## Features
+
+- Interactive hero and project showcase
+- Three.js / React Three Fiber MacBook scene
+- Database-driven projects, about cards, site settings, and contact messages
+- Protected admin dashboard at `/admin`
+- Contact form with validation, database persistence, and optional email notifications
+- Bundle analyzer and production-oriented Next.js config
+
+## Tech Stack
+
+- Next.js 16 and React 19
+- TypeScript
+- Tailwind CSS 4
+- Framer Motion and GSAP
+- Three.js, React Three Fiber, Drei, and OGL
+- Prisma and PostgreSQL
+- Nodemailer
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create your local environment file:
+
+```bash
+cp .env.example .env
+```
+
+Sync and seed the database:
+
+```bash
+npx prisma db push
+npx prisma db seed
+```
+
+Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev
+npm run build
+npm run start
+npm run analyze
+```
 
-## Learn More
+## Environment Variables
 
-To learn more about Next.js, take a look at the following resources:
+See `.env.example` for the full list.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Required:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `DATABASE_URL`
+- `DIRECT_URL`
+- `ADMIN_USERNAME`
+- `ADMIN_PASSWORD`
 
-## Deploy on Vercel
+Optional for contact email notifications:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `EMAIL_USER`
+- `EMAIL_PASS`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# portfolio
+## Admin Panel
+
+The `/admin` route is protected by Basic Authentication in `middleware.ts`. Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` before opening the admin panel.
+
+## Project Structure
+
+```text
+src/app/(root)/page.tsx        Main portfolio page
+src/app/admin/                 Protected dashboard and server actions
+src/app/api/contact/route.ts   Contact form API
+src/components/canvas/         3D scene components
+src/components/sections/       Hero, About, Projects, Contact
+src/components/layout/         Navbar and Footer
+src/components/ui/             Shared UI pieces
+prisma/schema.prisma           Database schema
+prisma/seed.ts                 Seed data
+```

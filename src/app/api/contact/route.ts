@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import nodemailer from 'nodemailer';
-import { z } from 'zod'; // Veri doğrulama için
+import { z } from 'zod';
 
 // 1. GÜVENLİK: Şema Doğrulama (Validation Schema)
 // Gelen verinin formatını burada zorunlu kılıyoruz.
@@ -35,47 +35,38 @@ export async function POST(req: Request) {
       data: { name, email, subject, message },
     });
 
-    // 4. ADIM: Mail Gönderimi (Hata Tolere Edilebilir)
-    // Burayı ayrı bir try-catch içine alıyoruz. Mail gitmezse bile kullanıcıya "Başarılı" döneceğiz.
-    try {
-      const transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASS,
-        },
-      });
+    if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+      try {
+        const transporter = nodemailer.createTransport({
+          service: 'gmail',
+          auth: {
+            user: process.env.EMAIL_USER,
+            pass: process.env.EMAIL_PASS,
+          },
+        });
 
-      // Mail işlemini bekleyelim ama patlarsa ana akışı bozmasın
-      await Promise.all([
-        // Sana gelen bildirim
-        transporter.sendMail({
-          from: process.env.EMAIL_USER,
-          to: process.env.EMAIL_USER,
-          subject: `🔔 Yeni Mesaj: ${subject}`,
-          html: `
+        await Promise.all([
+          transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to: process.env.EMAIL_USER,
+            subject: `Yeni Mesaj: ${subject}`,
+            html: `
             <h3>Portfolyondan Yeni Mesaj Var!</h3>
             <p><strong>Kimden:</strong> ${name} (<a href="mailto:${email}">${email}</a>)</p>
             <p><strong>Mesaj:</strong></p>
             <blockquote style="background:#f4f4f5; padding:10px; border-left:4px solid #9333ea;">${message}</blockquote>
           `,
-        }),
-        // Kullanıcıya giden otomatik yanıt
-        transporter.sendMail({
-          from: `"Ali Köroğlu" <${process.env.EMAIL_USER}>`,
-          to: email,
-          subject: `Mesajın ulaştı! 🚀`,
-          html: `<p>Merhaba ${name}, mesajını aldım. En kısa sürede dönüş yapacağım.</p>`,
-        }),
-      ]);
-      
-      console.log("✅ Mailler başarıyla gönderildi.");
-
-    } catch (mailError) {
-      // 5. HATA YÖNETİMİ: Mail gitmedi ama DB'ye kaydettik.
-      // Bu hatayı logluyoruz ki sen sonra bakıp "Aa mail sunucum bozulmuş" de.
-      // Ama kullanıcıya "Başarılı" dönüyoruz çünkü mesajını aldık.
-      console.error("⚠️ UYARI: Mesaj DB'ye kaydedildi ama MAİL gönderilemedi.", mailError);
+          }),
+          transporter.sendMail({
+            from: `"Ali Köroğlu" <${process.env.EMAIL_USER}>`,
+            to: email,
+            subject: 'Mesajın ulaştı!',
+            html: `<p>Merhaba ${name}, mesajını aldım. En kısa sürede dönüş yapacağım.</p>`,
+          }),
+        ]);
+      } catch (mailError) {
+        console.error("UYARI: Mesaj DB'ye kaydedildi ama mail gönderilemedi.", mailError);
+      }
     }
 
     // Her durumda başarılı dönüyoruz
