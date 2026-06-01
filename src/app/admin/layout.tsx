@@ -1,10 +1,14 @@
-import React from 'react'
+import type { Metadata } from "next";
+import React from "react";
 
-export default function Layout({ children, }: { children: React.ReactNode }) {
-    return(
-        <main>{children}</main>
-    )
+export const metadata: Metadata = {
+  title: "Admin | Portfolio",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
-    
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return <main className="min-h-screen bg-[#fafafa] text-black">{children}</main>;
 }
-

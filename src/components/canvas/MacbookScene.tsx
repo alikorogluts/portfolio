@@ -1,7 +1,7 @@
 'use client';
 import React, { useRef, useState, Suspense } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useScroll, Environment, Sparkles, SpotLight, ContactShadows } from '@react-three/drei';
+import { useScroll, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
 import { Macbook } from '@/components/canvas/Macbook'; 
 import { Project } from '@prisma/client';
@@ -60,6 +60,8 @@ const AnimatedMacbook = ({ projects, introMedia, introType }: AnimatedMacbookPro
   
   // YENİ: Başlangıç (Intro) durumunda mıyız?
   const [isIntro, setIsIntro] = useState(true);
+  const currentIndexRef = useRef(0);
+  const isIntroRef = useRef(true);
 
   useFrame((state, delta) => {
     if (!ref.current) return;
@@ -71,14 +73,18 @@ const AnimatedMacbook = ({ projects, introMedia, introType }: AnimatedMacbookPro
     const isAtStart = rOffset < 0.015;
     
     // Gereksiz render'ı önlemek için sadece değişince state güncelle
-    if (isAtStart !== isIntro) {
+    if (isAtStart !== isIntroRef.current) {
+      isIntroRef.current = isAtStart;
       setIsIntro(isAtStart);
     }
     // -----------------------------------
     
     const rawIndex = Math.floor(rOffset * projects.length);
     const index = Math.max(0, Math.min(rawIndex, projects.length - 1));
-    if (index !== currentIndex) setCurrentIndex(index);
+    if (index !== currentIndexRef.current) {
+      currentIndexRef.current = index;
+      setCurrentIndex(index);
+    }
 
     // --- HASSAS AYARLAR (KORUNDU) ---
     const mobileX = 0; 
@@ -132,16 +138,13 @@ export const MacbookSceneContent = ({
       
       <ambientLight intensity={isMobile ? 0.8 : 0.5} />
       
-      <SpotLight 
-        position={isMobile ? [-4, 8, 5] : [-10, 5, 10]} 
-        angle={isMobile ? 0.6 : 0.5} 
-        penumbra={1} 
-        intensity={isMobile ? 200 : 100} 
-        color="#8b5cf6" 
+      <directionalLight
+        position={isMobile ? [-4, 8, 5] : [-8, 6, 8]}
+        intensity={isMobile ? 1.2 : 1.6}
+        color="#8b5cf6"
       />
+      <pointLight position={[3, 2, 5]} intensity={0.5} color="#ffffff" />
 
-      <Environment preset="city" />
-      
       <Suspense fallback={null}>
         {/* Verileri AnimatedMacbook'a aktarıyoruz */}
         <AnimatedMacbook 
@@ -151,8 +154,9 @@ export const MacbookSceneContent = ({
         />
       </Suspense>
       
-      <Sparkles count={40} scale={20} size={3} speed={0.2} opacity={0.4} />
-      <ContactShadows frames={1} resolution={512} scale={30} blur={2} opacity={0.5} far={10} color="#fff" />
+      {!isMobile && (
+        <Sparkles count={18} scale={16} size={2} speed={0.12} opacity={0.25} />
+      )}
     </>
   );
 };

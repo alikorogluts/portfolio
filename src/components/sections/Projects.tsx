@@ -91,13 +91,16 @@ export default function ProjectsSection({ projectsData,introMedia,introType }: P
           3D çizimi tamamen durdurur. Bu sayede Contact sayfasında kasmayı önler.
       */}
       <Canvas
-        frameloop={isInView ? "always" : "never"}
+        frameloop={isInView ? "demand" : "never"}
         shadows={false}
-        dpr={[1, 1.5]}
+        dpr={[1, 1.2]}
         camera={{ position: [0, 0, 28], fov: 35 }}
-        gl={{ antialias: true, powerPreference: "high-performance" }}
+        gl={{ antialias: false, powerPreference: "default" }}
         className="absolute top-0 left-0 z-0"
       >
+        <ambientLight intensity={0.7} />
+        <directionalLight position={[3, 4, 5]} intensity={1.2} />
+        <pointLight position={[-3, -2, 4]} intensity={0.6} />
         <ScrollControls pages={projectsData.length} damping={0.1}>
           
           <ScrollManager 

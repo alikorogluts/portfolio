@@ -1,9 +1,14 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { gsap } from 'gsap';
 import TextType from '@/components/ui/TextType';
-import Prism from '@/components/canvas/Prism';
+
+const Prism = dynamic(() => import('@/components/canvas/Prism'), {
+  ssr: false,
+  loading: () => null,
+});
 
 interface HeroProps {
   heroTextWriter: string[];
@@ -13,8 +18,23 @@ interface HeroProps {
 
 export default function Hero({heroSubtitle,heroTextWriter,heroTitle}: HeroProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [showPrism, setShowPrism] = useState(false);
+  const [isLightDevice, setIsLightDevice] = useState(false);
 
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isSmallScreen = window.matchMedia('(max-width: 768px)').matches;
+    const hasCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    const lightDevice = prefersReducedMotion || isSmallScreen || hasCoarsePointer;
+
+    setIsLightDevice(lightDevice);
+
+    const timer = window.setTimeout(() => {
+      if (!prefersReducedMotion) {
+        setShowPrism(true);
+      }
+    }, lightDevice ? 700 : 150);
+
     const ctx = gsap.context(() => {
       gsap.from('.hero-reveal', {
         y: 40,
@@ -26,7 +46,10 @@ export default function Hero({heroSubtitle,heroTextWriter,heroTitle}: HeroProps)
 
     }, containerRef);
 
-    return () => ctx.revert();
+    return () => {
+      window.clearTimeout(timer);
+      ctx.revert();
+    };
   }, []);
 
   return (
@@ -35,18 +58,22 @@ export default function Hero({heroSubtitle,heroTextWriter,heroTitle}: HeroProps)
       {/* BACKGROUND */}
       <div className="absolute inset-0 bg-gradient-to-b from-black via-gray-900 to-black z-0" />
 
-      <div className="absolute inset-0 z-10 pointer-events-none opacity-70">
-       {<Prism
-          animationType="rotate"
-          timeScale={0.4}
-          height={3.5}
-          baseWidth={5.5}
-          scale={3.6}
-          hueShift={0}
-          colorFrequency={1}
-          noise={0.4}
-          glow={1}
-        />} 
+      <div className="absolute inset-0 z-10 pointer-events-none opacity-60">
+        {showPrism && !isLightDevice ? (
+          <Prism
+            animationType="rotate"
+            timeScale={0.18}
+            height={3.2}
+            baseWidth={5}
+            scale={3.2}
+            hueShift={0}
+            colorFrequency={0.8}
+            noise={0.2}
+            glow={0.55}
+          />
+        ) : (
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(139,92,246,0.28),transparent_36%),radial-gradient(circle_at_35%_55%,rgba(59,130,246,0.18),transparent_32%)]" />
+        )}
       </div>
       
 
