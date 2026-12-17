@@ -1,4 +1,6 @@
-# Ali Köroğlu Portfolio
+# Ali Köroğlu · Portfolio archive
+
+> This version is preserved for reference. For the maintained portfolio and CMS, see [portfolio-alikoroglu](https://github.com/alikorogluts/portfolio-alikoroglu) or [visit the current site](https://alikoroglu.vercel.app).
 
 Full-stack developer portfolio built with Next.js, React, TypeScript, Tailwind CSS, Three.js, Prisma, and PostgreSQL.
 
