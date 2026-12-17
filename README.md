@@ -1,4 +1,4 @@
-# Ali Koroglu Portfolio
+# Ali Köroğlu Portfolio
 
 Full-stack developer portfolio built with Next.js, React, TypeScript, Tailwind CSS, Three.js, Prisma, and PostgreSQL.
 
@@ -26,7 +26,7 @@ Full-stack developer portfolio built with Next.js, React, TypeScript, Tailwind C
 Install dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
 Create your local environment file:
@@ -35,9 +35,10 @@ Create your local environment file:
 cp .env.example .env
 ```
 
-Sync and seed the database:
+Set the environment variables listed below before proceeding. Use an empty development database. The schema push changes tables and the seed script writes sample records.
 
 ```bash
+npx prisma generate
 npx prisma db push
 npx prisma db seed
 ```
